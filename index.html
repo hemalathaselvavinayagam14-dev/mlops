@@ -1,0 +1,2927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Internship Recommendation System</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+
+    <style>
+        /* ============================================================
+           CSS VARIABLES & RESET
+           ============================================================ */
+        :root {
+            --bg-primary: #f0f4ff;
+            --bg-secondary: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.55);
+            --bg-glass-border: rgba(255, 255, 255, 0.25);
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --text-muted: #8888aa;
+            --shadow: 0 8px 32px rgba(31, 38, 135, 0.12);
+            --shadow-hover: 0 12px 48px rgba(31, 38, 135, 0.20);
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --card-bg: rgba(255, 255, 255, 0.70);
+            --card-border: rgba(255, 255, 255, 0.30);
+            --input-bg: rgba(255, 255, 255, 0.80);
+            --input-border: rgba(0, 0, 0, 0.08);
+            --badge-bg: rgba(102, 126, 234, 0.12);
+            --badge-color: #667eea;
+            --scrollbar: #d0d5e0;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0d0d1a;
+            --bg-secondary: #1a1a2e;
+            --bg-glass: rgba(26, 26, 46, 0.70);
+            --bg-glass-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #e8e8f0;
+            --text-secondary: #b0b0d0;
+            --text-muted: #6a6a8a;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.40);
+            --shadow-hover: 0 12px 48px rgba(0, 0, 0, 0.60);
+            --card-bg: rgba(26, 26, 46, 0.75);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --input-bg: rgba(255, 255, 255, 0.06);
+            --input-border: rgba(255, 255, 255, 0.08);
+            --badge-bg: rgba(102, 126, 234, 0.20);
+            --scrollbar: #2a2a4a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background var(--transition), color var(--transition);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar);
+            border-radius: 10px;
+        }
+
+        /* ============================================================
+           UTILITY
+           ============================================================ */
+        .hidden {
+            display: none !important;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .glass {
+            background: var(--bg-glass);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid var(--bg-glass-border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px) saturate(160%);
+            -webkit-backdrop-filter: blur(12px) saturate(160%);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: all var(--transition);
+        }
+        .glass-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-4px);
+        }
+        .gradient-text {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            text-decoration: none;
+            color: #fff;
+            background: var(--gradient-1);
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+        .btn:hover::after {
+            transform: translateX(100%);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.45);
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            box-shadow: 0 0 0 2px var(--text-secondary) inset;
+        }
+        .btn-outline:hover {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            box-shadow: 0 0 0 2px var(--text-primary) inset;
+        }
+        .btn-sm {
+            padding: 8px 18px;
+            font-size: 0.82rem;
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 20px rgba(245, 87, 108, 0.35);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            box-shadow: 0 4px 20px rgba(67, 233, 123, 0.35);
+            color: #1a1a2e;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+        }
+        .input-group label {
+            font-weight: 500;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all var(--transition);
+            outline: none;
+            width: 100%;
+            font-family: var(--font);
+        }
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+        .input-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* ============================================================
+           AUTH PAGE
+           ============================================================ */
+        #auth-page {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-primary);
+            overflow: hidden;
+        }
+
+        /* animated background shapes */
+        .auth-bg {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .auth-bg .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.25;
+            animation: floatShape 18s infinite alternate ease-in-out;
+        }
+        .auth-bg .shape:nth-child(1) {
+            width: 500px;
+            height: 500px;
+            top: -10%;
+            left: -10%;
+            background: #667eea;
+            animation-duration: 22s;
+        }
+        .auth-bg .shape:nth-child(2) {
+            width: 400px;
+            height: 400px;
+            bottom: -10%;
+            right: -10%;
+            background: #764ba2;
+            animation-duration: 26s;
+            animation-delay: 2s;
+        }
+        .auth-bg .shape:nth-child(3) {
+            width: 300px;
+            height: 300px;
+            top: 40%;
+            left: 60%;
+            background: #4facfe;
+            animation-duration: 20s;
+            animation-delay: 4s;
+        }
+        .auth-bg .shape:nth-child(4) {
+            width: 200px;
+            height: 200px;
+            bottom: 20%;
+            left: 20%;
+            background: #f093fb;
+            animation-duration: 24s;
+            animation-delay: 1s;
+        }
+
+        @keyframes floatShape {
+            0% {
+                transform: translate(0, 0) scale(1) rotate(0deg);
+            }
+            33% {
+                transform: translate(60px, -40px) scale(1.1) rotate(12deg);
+            }
+            66% {
+                transform: translate(-30px, 50px) scale(0.9) rotate(-8deg);
+            }
+            100% {
+                transform: translate(20px, -20px) scale(1.05) rotate(4deg);
+            }
+        }
+
+        .auth-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 460px;
+            padding: 20px;
+        }
+
+        .auth-card {
+            padding: 40px 36px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(24px) saturate(200%);
+            -webkit-backdrop-filter: blur(24px) saturate(200%);
+            border: 1px solid var(--bg-glass-border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow), 0 0 80px rgba(102, 126, 234, 0.08);
+        }
+
+        .auth-card .logo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .auth-card .logo h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .auth-card .logo p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--input-bg);
+            border-radius: 50px;
+            padding: 4px;
+            margin-bottom: 28px;
+            border: 1px solid var(--input-border);
+        }
+        .auth-tabs button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            background: transparent;
+            color: var(--text-secondary);
+        }
+        .auth-tabs button.active {
+            background: var(--gradient-1);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.30);
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .auth-form .form-row {
+            display: flex;
+            gap: 12px;
+        }
+        .auth-form .form-row .input-group {
+            flex: 1;
+        }
+
+        .auth-form .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.88rem;
+        }
+        .auth-form .remember-forgot label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .auth-form .remember-forgot a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .auth-form .remember-forgot a:hover {
+            text-decoration: underline;
+        }
+
+        .auth-form .btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 14px;
+            font-size: 1rem;
+        }
+
+        .auth-form .auth-error {
+            color: #f5576c;
+            font-size: 0.85rem;
+            text-align: center;
+            min-height: 24px;
+            font-weight: 500;
+        }
+
+        .auth-form .auth-success {
+            color: #43e97b;
+            font-size: 0.85rem;
+            text-align: center;
+            min-height: 24px;
+            font-weight: 500;
+        }
+
+        /* ============================================================
+           MAIN APP LAYOUT
+           ============================================================ */
+        #main-app {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            background: var(--bg-primary);
+            transition: background var(--transition);
+        }
+
+        /* ---- SIDEBAR ---- */
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100%;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-right: 1px solid var(--bg-glass-border);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            transition: all var(--transition);
+            overflow-y: auto;
+            z-index: 100;
+        }
+        #sidebar .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 8px 24px 8px;
+            border-bottom: 1px solid var(--input-border);
+            margin-bottom: 20px;
+        }
+        #sidebar .brand i {
+            font-size: 1.8rem;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        #sidebar .brand span {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        #sidebar .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+        #sidebar .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.92rem;
+            transition: all var(--transition);
+            cursor: pointer;
+        }
+        #sidebar .nav-links a i {
+            width: 22px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        #sidebar .nav-links a:hover {
+            background: var(--input-bg);
+            color: var(--text-primary);
+        }
+        #sidebar .nav-links a.active {
+            background: var(--gradient-1);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.25);
+        }
+        #sidebar .nav-links a .badge {
+            margin-left: auto;
+            background: rgba(255, 255, 255, 0.20);
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        #sidebar .nav-links a.active .badge {
+            background: rgba(255, 255, 255, 0.30);
+        }
+
+        #sidebar .sidebar-footer {
+            padding-top: 20px;
+            border-top: 1px solid var(--input-border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        #sidebar .sidebar-footer button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            width: 100%;
+            font-family: var(--font);
+        }
+        #sidebar .sidebar-footer button:hover {
+            background: var(--input-bg);
+            color: var(--text-primary);
+        }
+        #sidebar .sidebar-footer .theme-toggle {
+            justify-content: center;
+            gap: 12px;
+        }
+        #sidebar .sidebar-footer .theme-toggle i {
+            font-size: 1.1rem;
+        }
+
+        /* ---- MAIN CONTENT ---- */
+        #content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px 32px 32px;
+            transition: all var(--transition);
+        }
+
+        /* page header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .page-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .page-header .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        .page-header .actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* pages */
+        .page {
+            display: none;
+            animation: fadeSlideUp 0.5s ease;
+        }
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================================
+           PAGE: PROFILE SETUP
+           ============================================================ */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            max-width: 1100px;
+        }
+        .profile-grid .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .profile-form .input-group {
+            margin-bottom: 4px;
+        }
+
+        .resume-upload-area {
+            border: 2px dashed var(--input-border);
+            border-radius: var(--radius-sm);
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition);
+            background: var(--input-bg);
+        }
+        .resume-upload-area:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        .resume-upload-area i {
+            font-size: 2.4rem;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        .resume-upload-area p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .resume-upload-area .file-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 6px;
+        }
+        .resume-upload-area input[type="file"] {
+            display: none;
+        }
+
+        /* ============================================================
+           PAGE: PREFERENCES (DOMAIN CARDS)
+           ============================================================ */
+        .domain-search {
+            max-width: 500px;
+            margin-bottom: 28px;
+        }
+        .domain-search input {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 50px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+            transition: all var(--transition);
+            font-family: var(--font);
+        }
+        .domain-search input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
+        }
+
+        .domain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 18px;
+        }
+        .domain-card {
+            padding: 24px 16px;
+            text-align: center;
+            border-radius: var(--radius-sm);
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            transition: all var(--transition);
+            box-shadow: var(--shadow);
+        }
+        .domain-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: var(--shadow-hover);
+            border-color: #667eea;
+        }
+        .domain-card.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.10);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.20);
+        }
+        .domain-card i {
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+        .domain-card h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .domain-card p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* ============================================================
+           PAGE: DASHBOARD (RECOMMENDATIONS)
+           ============================================================ */
+        .dashboard-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+            align-items: center;
+        }
+        .dashboard-filters select,
+        .dashboard-filters input {
+            padding: 10px 16px;
+            border-radius: 50px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            font-family: var(--font);
+            min-width: 140px;
+        }
+        .dashboard-filters select:focus,
+        .dashboard-filters input:focus {
+            border-color: #667eea;
+        }
+
+        .internship-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+        .internship-card {
+            padding: 24px;
+            border-radius: var(--radius);
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+            transition: all var(--transition);
+        }
+        .internship-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+        .internship-card .company {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+        .internship-card .company .logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .internship-card .company .info h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+        .internship-card .company .info span {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+        .internship-card .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 10px 0 12px 0;
+        }
+        .internship-card .tags .tag {
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: var(--badge-bg);
+            color: var(--badge-color);
+        }
+        .internship-card .tags .tag.paid {
+            background: rgba(67, 233, 123, 0.18);
+            color: #2d9e6b;
+        }
+        .internship-card .tags .tag.online {
+            background: rgba(79, 172, 254, 0.18);
+            color: #2d7bb8;
+        }
+        .internship-card .desc {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin: 8px 0 12px 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .internship-card .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+        .internship-card .meta i {
+            width: 16px;
+            margin-right: 4px;
+        }
+        .internship-card .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .internship-card .actions .btn {
+            flex: 1;
+            min-width: 80px;
+        }
+        .internship-card .actions .btn-outline {
+            flex: 0 0 auto;
+        }
+
+        /* ============================================================
+           PAGE: ANALYTICS
+           ============================================================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            padding: 20px 18px;
+            text-align: center;
+            border-radius: var(--radius-sm);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(8px);
+            box-shadow: var(--shadow);
+        }
+        .stat-card h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-card p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+        .chart-box {
+            padding: 20px;
+            border-radius: var(--radius);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(8px);
+            box-shadow: var(--shadow);
+        }
+        .chart-box h4 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .chart-box canvas {
+            max-height: 220px;
+            max-width: 100%;
+        }
+
+        .insights-box {
+            padding: 20px 24px;
+            border-radius: var(--radius);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(8px);
+            box-shadow: var(--shadow);
+        }
+        .insights-box h4 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .insights-box ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 24px;
+        }
+        .insights-box ul li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+        }
+        .insights-box ul li i {
+            color: #667eea;
+            width: 18px;
+        }
+
+        .timeline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0;
+            position: relative;
+            margin-top: 8px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            right: 5%;
+            height: 3px;
+            background: var(--input-border);
+            transform: translateY(-50%);
+            border-radius: 4px;
+        }
+        .timeline .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+            z-index: 1;
+        }
+        .timeline .step .dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--input-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: all var(--transition);
+        }
+        .timeline .step.active .dot {
+            background: var(--gradient-1);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.35);
+        }
+        .timeline .step .label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .timeline .step.active .label {
+            color: var(--text-primary);
+        }
+
+        /* ============================================================
+           PAGE: ADMIN
+           ============================================================ */
+        .admin-table-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius);
+            border: 1px solid var(--card-border);
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            box-shadow: var(--shadow);
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .admin-table th {
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--input-border);
+            background: var(--input-bg);
+        }
+        .admin-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--input-border);
+            color: var(--text-primary);
+        }
+        .admin-table tr:last-child td {
+            border-bottom: none;
+        }
+        .admin-table .actions-cell {
+            display: flex;
+            gap: 6px;
+        }
+        .admin-table .actions-cell button {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        .admin-table .actions-cell .edit-btn {
+            background: rgba(79, 172, 254, 0.15);
+            color: #4facfe;
+        }
+        .admin-table .actions-cell .edit-btn:hover {
+            background: #4facfe;
+            color: #fff;
+        }
+        .admin-table .actions-cell .del-btn {
+            background: rgba(245, 87, 108, 0.15);
+            color: #f5576c;
+        }
+        .admin-table .actions-cell .del-btn:hover {
+            background: #f5576c;
+            color: #fff;
+        }
+
+        .admin-add-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding: 20px;
+            border-radius: var(--radius);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(8px);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+        .admin-add-form .full-width {
+            grid-column: 1 / -1;
+        }
+        .admin-add-form .btn {
+            justify-self: start;
+        }
+
+        /* ============================================================
+           NOTIFICATIONS
+           ============================================================ */
+        #notification-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 380px;
+            width: 100%;
+        }
+        .notification {
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--bg-glass-border);
+            box-shadow: var(--shadow-hover);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideInRight 0.4s ease;
+            color: var(--text-primary);
+        }
+        .notification i {
+            font-size: 1.2rem;
+            color: #667eea;
+        }
+        .notification.success i {
+            color: #43e97b;
+        }
+        .notification.error i {
+            color: #f5576c;
+        }
+
+        @keyframes slideInRight {
+            0% {
+                opacity: 0;
+                transform: translateX(60px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 1024px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            .insights-box ul {
+                grid-template-columns: 1fr;
+            }
+            .admin-add-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #sidebar {
+                width: 72px;
+                padding: 16px 8px;
+            }
+            #sidebar .brand span,
+            #sidebar .nav-links a span,
+            #sidebar .nav-links a .badge,
+            #sidebar .sidebar-footer button span {
+                display: none;
+            }
+            #sidebar .nav-links a {
+                justify-content: center;
+                padding: 12px;
+            }
+            #sidebar .nav-links a i {
+                font-size: 1.3rem;
+                width: auto;
+            }
+            #sidebar .sidebar-footer .theme-toggle span {
+                display: none;
+            }
+            #sidebar .brand i {
+                font-size: 1.8rem;
+            }
+            #content {
+                padding: 16px;
+            }
+            .page-header h2 {
+                font-size: 1.4rem;
+            }
+            .domain-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            }
+            .internship-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .auth-card {
+                padding: 28px 20px;
+            }
+            .auth-form .form-row {
+                flex-direction: column;
+            }
+            .timeline {
+                flex-wrap: wrap;
+                gap: 12px;
+                justify-content: center;
+            }
+            .timeline::before {
+                display: none;
+            }
+            .dashboard-filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .dashboard-filters select,
+            .dashboard-filters input {
+                min-width: unset;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #sidebar {
+                width: 60px;
+                padding: 12px 4px;
+            }
+            #content {
+                padding: 12px;
+            }
+            .auth-card {
+                padding: 20px 16px;
+            }
+            .domain-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .stat-card h3 {
+                font-size: 1.4rem;
+            }
+            .internship-card .actions {
+                flex-direction: column;
+            }
+            .internship-card .actions .btn {
+                flex: unset;
+            }
+        }
+
+        /* ============================================================
+           LOADING SPINNER
+           ============================================================ */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.20);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .btn .spinner {
+            width: 18px;
+            height: 18px;
+            border-width: 2px;
+        }
+
+        /* ============================================================
+           CHATBOT FAB
+           ============================================================ */
+        #chatbot-fab {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 999;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            border: none;
+            color: #fff;
+            font-size: 1.6rem;
+            cursor: pointer;
+            box-shadow: 0 4px 24px rgba(102, 126, 234, 0.40);
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #chatbot-fab:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.55);
+        }
+
+        #chatbot-modal {
+            position: fixed;
+            bottom: 90px;
+            left: 24px;
+            width: 360px;
+            max-width: calc(100vw - 48px);
+            max-height: 460px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(24px);
+            border: 1px solid var(--bg-glass-border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-hover);
+            z-index: 999;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #chatbot-modal.open {
+            display: flex;
+            animation: fadeSlideUp 0.3s ease;
+        }
+        #chatbot-modal .chat-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--input-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+        #chatbot-modal .chat-header button {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        #chatbot-modal .chat-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 300px;
+        }
+        #chatbot-modal .chat-body .msg {
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            max-width: 85%;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        #chatbot-modal .chat-body .msg.user {
+            background: var(--gradient-1);
+            color: #fff;
+            align-self: flex-end;
+        }
+        #chatbot-modal .chat-body .msg.bot {
+            background: var(--input-bg);
+            color: var(--text-primary);
+            align-self: flex-start;
+        }
+        #chatbot-modal .chat-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--input-border);
+            display: flex;
+            gap: 10px;
+        }
+        #chatbot-modal .chat-footer input {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 50px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            outline: none;
+            font-family: var(--font);
+        }
+        #chatbot-modal .chat-footer button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 50px;
+            background: var(--gradient-1);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        #chatbot-modal .chat-footer button:hover {
+            transform: scale(1.04);
+        }
+
+        @media (max-width: 480px) {
+            #chatbot-modal {
+                left: 12px;
+                right: 12px;
+                width: auto;
+                max-width: unset;
+                bottom: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    AUTH PAGE
+    ============================================================ -->
+    <div id="auth-page">
+        <div class="auth-bg">
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="logo">
+                    <h1 class="gradient-text"><i class="fas fa-robot" style="background:var(--gradient-1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;"></i> AI Internship</h1>
+                    <p>Smart recommendations for your career</p>
+                </div>
+
+                <div class="auth-tabs">
+                    <button class="active" data-tab="login">Login</button>
+                    <button data-tab="signup">Sign Up</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form">
+                    <div class="input-group">
+                        <label>Email Address</label>
+                        <input type="email" id="login-email" placeholder="you@example.com" required />
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" id="login-password" placeholder="••••••••" required />
+                    </div>
+                    <div class="remember-forgot">
+                        <label><input type="checkbox" id="remember-me" /> Remember me</label>
+                        <a href="#" onclick="alert('Reset link sent to your email.')">Forgot password?</a>
+                    </div>
+                    <div class="auth-error" id="login-error"></div>
+                    <button type="submit" class="btn" id="login-btn">
+                        <span>Login</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <!-- Signup Form -->
+                <form id="signup-form" class="auth-form hidden">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Full Name</label>
+                            <input type="text" id="signup-name" placeholder="John Doe" required />
+                        </div>
+                        <div class="input-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="signup-phone" placeholder="+91 98765 43210" />
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Email Address</label>
+                        <input type="email" id="signup-email" placeholder="you@example.com" required />
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Password</label>
+                            <input type="password" id="signup-password" placeholder="••••••••" required />
+                        </div>
+                        <div class="input-group">
+                            <label>Confirm Password</label>
+                            <input type="password" id="signup-confirm" placeholder="••••••••" required />
+                        </div>
+                    </div>
+                    <div class="auth-error" id="signup-error"></div>
+                    <div class="auth-success" id="signup-success"></div>
+                    <button type="submit" class="btn" id="signup-btn">
+                        <span>Create Account</span>
+                        <i class="fas fa-user-plus"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    MAIN APP
+    ============================================================ -->
+    <div id="main-app" class="hidden">
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar">
+            <div class="brand">
+                <i class="fas fa-robot"></i>
+                <span>AI Intern</span>
+            </div>
+            <nav class="nav-links">
+                <a class="active" data-page="profile"><i class="fas fa-user-cog"></i><span>Profile</span></a>
+                <a data-page="preferences"><i class="fas fa-th-large"></i><span>Preferences</span></a>
+                <a data-page="dashboard"><i class="fas fa-briefcase"></i><span>Recommendations</span></a>
+                <a data-page="analytics"><i class="fas fa-chart-pie"></i><span>Analytics</span></a>
+                <a data-page="admin" id="admin-nav-link"><i class="fas fa-shield-alt"></i><span>Admin</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                    <span id="theme-label">Dark Mode</span>
+                </button>
+                <button onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
+            </div>
+        </aside>
+
+        <!-- CONTENT -->
+        <main id="content">
+
+            <!-- ========================================
+            PAGE: PROFILE
+            ======================================== -->
+            <section id="page-profile" class="page active">
+                <div class="page-header">
+                    <div>
+                        <h2><i class="fas fa-user-cog" style="color:#667eea;"></i> Profile Setup</h2>
+                        <p class="subtitle">Complete your profile to get personalized internship recommendations</p>
+                    </div>
+                </div>
+
+                <form id="profile-form" class="profile-form">
+                    <div class="profile-grid">
+                        <div class="input-group">
+                            <label>Full Name *</label>
+                            <input type="text" id="prof-name" placeholder="John Doe" required />
+                        </div>
+                        <div class="input-group">
+                            <label>Email *</label>
+                            <input type="email" id="prof-email" placeholder="you@example.com" required />
+                        </div>
+                        <div class="input-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="prof-phone" placeholder="+91 98765 43210" />
+                        </div>
+                        <div class="input-group">
+                            <label>College / University</label>
+                            <input type="text" id="prof-college" placeholder="MIT, Stanford, etc." />
+                        </div>
+                        <div class="input-group">
+                            <label>Degree</label>
+                            <input type="text" id="prof-degree" placeholder="B.Tech, B.Sc, etc." />
+                        </div>
+                        <div class="input-group">
+                            <label>Department / Major</label>
+                            <input type="text" id="prof-dept" placeholder="Computer Science, Electronics, etc." />
+                        </div>
+                        <div class="input-group">
+                            <label>Current Year</label>
+                            <select id="prof-year">
+                                <option value="1">1st Year</option>
+                                <option value="2" selected>2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                                <option value="5">5th Year</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>CGPA / GPA</label>
+                            <input type="number" id="prof-cgpa" placeholder="8.5" step="0.01" min="0" max="10" />
+                        </div>
+                        <div class="input-group full-width">
+                            <label>Skills (comma separated)</label>
+                            <input type="text" id="prof-skills" placeholder="Python, JavaScript, Machine Learning, SQL" />
+                        </div>
+                        <div class="input-group full-width">
+                            <label>Areas of Interest</label>
+                            <input type="text" id="prof-interests" placeholder="AI, Web Dev, Data Science, Cloud" />
+                        </div>
+                        <div class="input-group">
+                            <label>Preferred Internship Type</label>
+                            <select id="prof-type">
+                                <option value="any">Any</option>
+                                <option value="paid">Paid</option>
+                                <option value="unpaid">Unpaid</option>
+                                <option value="online">Online</option>
+                                <option value="offline">Offline</option>
+                                <option value="hybrid">Hybrid</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Resume Upload (PDF / DOCX)</label>
+                            <div class="resume-upload-area" id="resume-upload-area">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload or drag &amp; drop</p>
+                                <div class="file-name" id="resume-file-name">No file selected</div>
+                                <input type="file" id="resume-file" accept=".pdf,.docx" />
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn" style="margin-top:20px;">
+                        <i class="fas fa-save"></i> Save Profile
+                    </button>
+                </form>
+            </section>
+
+            <!-- ========================================
+            PAGE: PREFERENCES
+            ======================================== -->
+            <section id="page-preferences" class="page">
+                <div class="page-header">
+                    <div>
+                        <h2><i class="fas fa-th-large" style="color:#667eea;"></i> Internship Preferences</h2>
+                        <p class="subtitle">Select the domain you're most interested in</p>
+                    </div>
+                </div>
+
+                <div class="domain-search">
+                    <input type="text" id="domain-search" placeholder="Search domains..." />
+                </div>
+
+                <div class="domain-grid" id="domain-grid">
+                    <!-- injected by JS -->
+                </div>
+
+                <div style="margin-top:28px; text-align:center;">
+                    <button class="btn" id="save-domain-btn"><i class="fas fa-check"></i> Continue with Selected Domain</button>
+                </div>
+            </section>
+
+            <!-- ========================================
+            PAGE: DASHBOARD (Recommendations)
+            ======================================== -->
+            <section id="page-dashboard" class="page">
+                <div class="page-header">
+                    <div>
+                        <h2><i class="fas fa-briefcase" style="color:#667eea;"></i> AI Recommendations</h2>
+                        <p class="subtitle" id="dash-subtitle">Showing internships based on your profile</p>
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-sm btn-outline" onclick="refreshRecommendations()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dashboard-filters">
+                    <select id="filter-type">
+                        <option value="all">All Types</option>
+                        <option value="paid">Paid</option>
+                        <option value="unpaid">Unpaid</option>
+                        <option value="online">Online</option>
+                        <option value="offline">Offline</option>
+                        <option value="hybrid">Hybrid</option>
+                    </select>
+                    <select id="filter-domain">
+                        <option value="all">All Domains</option>
+                    </select>
+                    <input type="number" id="filter-stipend-min" placeholder="Min Stipend" />
+                    <input type="number" id="filter-stipend-max" placeholder="Max Stipend" />
+                    <button class="btn btn-sm" onclick="applyFilters()"><i class="fas fa-filter"></i> Apply</button>
+                </div>
+
+                <div class="internship-grid" id="internship-grid">
+                    <!-- injected by JS -->
+                </div>
+            </section>
+
+            <!-- ========================================
+            PAGE: ANALYTICS
+            ======================================== -->
+            <section id="page-analytics" class="page">
+                <div class="page-header">
+                    <div>
+                        <h2><i class="fas fa-chart-pie" style="color:#667eea;"></i> Performance Analytics</h2>
+                        <p class="subtitle">Track your internship journey and AI insights</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid" id="stats-grid">
+                    <div class="stat-card"><h3 id="stat-applied">0</h3><p>Applied</p></div>
+                    <div class="stat-card"><h3 id="stat-saved">0</h3><p>Saved</p></div>
+                    <div class="stat-card"><h3 id="stat-accepted">0</h3><p>Accepted</p></div>
+                    <div class="stat-card"><h3 id="stat-rejected">0</h3><p>Rejected</p></div>
+                    <div class="stat-card"><h3 id="stat-pending">0</h3><p>Pending</p></div>
+                    <div class="stat-card"><h3 id="stat-interviews">0</h3><p>Interviews</p></div>
+                    <div class="stat-card"><h3 id="stat-completion">0%</h3><p>Completion Rate</p></div>
+                    <div class="stat-card"><h3 id="stat-success">0%</h3><p>Success Rate</p></div>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="chart-box"><h4>Application Status</h4><canvas id="chart-status"></canvas></div>
+                    <div class="chart-box"><h4>Monthly Applications</h4><canvas id="chart-monthly"></canvas></div>
+                </div>
+
+                <div class="insights-box">
+                    <h4><i class="fas fa-brain" style="color:#667eea;"></i> AI Insights</h4>
+                    <ul id="insights-list">
+                        <li><i class="fas fa-check-circle"></i> Loading insights...</li>
+                    </ul>
+                </div>
+
+                <div style="margin-top:24px;">
+                    <h4 style="margin-bottom:8px; font-weight:600;">Internship Progress Timeline</h4>
+                    <div class="timeline" id="timeline">
+                        <div class="step active"><div class="dot">1</div><div class="label">Applied</div></div>
+                        <div class="step"><div class="dot">2</div><div class="label">Shortlisted</div></div>
+                        <div class="step"><div class="dot">3</div><div class="label">Interview</div></div>
+                        <div class="step"><div class="dot">4</div><div class="label">Selected</div></div>
+                        <div class="step"><div class="dot">5</div><div class="label">Completed</div></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================
+            PAGE: ADMIN
+            ======================================== -->
+            <section id="page-admin" class="page">
+                <div class="page-header">
+                    <div>
+                        <h2><i class="fas fa-shield-alt" style="color:#667eea;"></i> Admin Panel</h2>
+                        <p class="subtitle">Manage students, internships, and view analytics</p>
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-sm btn-outline" onclick="exportData()"><i class="fas fa-file-excel"></i> Export Data</button>
+                    </div>
+                </div>
+
+                <h4 style="margin-bottom:12px; font-weight:600;">Add New Internship</h4>
+                <form id="admin-add-form" class="admin-add-form">
+                    <div class="input-group"><label>Company</label><input type="text" id="admin-company" placeholder="Google" required /></div>
+                    <div class="input-group"><label>Title</label><input type="text" id="admin-title" placeholder="Software Engineer Intern" required /></div>
+                    <div class="input-group full-width"><label>Description</label><textarea id="admin-desc" placeholder="Internship description..."></textarea></div>
+                    <div class="input-group"><label>Duration</label><input type="text" id="admin-duration" placeholder="3 months" /></div>
+                    <div class="input-group"><label>Stipend</label><input type="text" id="admin-stipend" placeholder="$1000 / month" /></div>
+                    <div class="input-group"><label>Eligibility</label><input type="text" id="admin-eligibility" placeholder="B.Tech CSE" /></div>
+                    <div class="input-group"><label>Deadline</label><input type="date" id="admin-deadline" /></div>
+                    <div class="input-group"><label>Domain</label>
+                        <select id="admin-domain">
+                            <option value="Artificial Intelligence">Artificial Intelligence</option>
+                            <option value="Data Science">Data Science</option>
+                            <option value="Machine Learning">Machine Learning</option>
+                            <option value="Web Development">Web Development</option>
+                            <option value="Full Stack Development">Full Stack Development</option>
+                            <option value="Cyber Security">Cyber Security</option>
+                            <option value="Cloud Computing">Cloud Computing</option>
+                            <option value="DevOps">DevOps</option>
+                            <option value="UI/UX Design">UI/UX Design</option>
+                            <option value="Mobile App Development">Mobile App Development</option>
+                            <option value="Software Testing">Software Testing</option>
+                            <option value="Blockchain">Blockchain</option>
+                            <option value="IoT">IoT</option>
+                            <option value="Embedded Systems">Embedded Systems</option>
+                            <option value="Digital Marketing">Digital Marketing</option>
+                            <option value="Business Analytics">Business Analytics</option>
+                        </select>
+                    </div>
+                    <div class="input-group"><label>Required Skills</label><input type="text" id="admin-skills" placeholder="Python, SQL, React" /></div>
+                    <div class="input-group" style="display:flex; gap:16px; flex-wrap:wrap;">
+                        <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="admin-paid" /> Paid</label>
+                        <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="admin-online" /> Online</label>
+                    </div>
+                    <div class="full-width" style="display:flex; gap:10px;">
+                        <button type="submit" class="btn btn-success"><i class="fas fa-plus"></i> Add Internship</button>
+                        <button type="reset" class="btn btn-outline btn-sm">Clear</button>
+                    </div>
+                </form>
+
+                <h4 style="margin:20px 0 12px; font-weight:600;">All Internships</h4>
+                <div class="admin-table-wrap">
+                    <table class="admin-table" id="admin-table">
+                        <thead>
+                            <tr><th>Company</th><th>Title</th><th>Domain</th><th>Stipend</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="admin-table-body">
+                            <!-- injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ============================================================
+    NOTIFICATION CONTAINER
+    ============================================================ -->
+    <div id="notification-container"></div>
+
+    <!-- ============================================================
+    CHATBOT FAB & MODAL
+    ============================================================ -->
+    <button id="chatbot-fab" onclick="toggleChatbot()"><i class="fas fa-comment-dots"></i></button>
+    <div id="chatbot-modal">
+        <div class="chat-header">
+            <span><i class="fas fa-robot" style="color:#667eea;"></i> AI Assistant</span>
+            <button onclick="toggleChatbot()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="chat-body" id="chat-body">
+            <div class="msg bot">Hello! I'm your AI internship assistant. Ask me anything about internships, recommendations, or your career path. 😊</div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="chat-input" placeholder="Ask me..." onkeydown="if(event.key==='Enter') sendChat()" />
+            <button onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        // ============================================================
+        // DATA STORE
+        // ============================================================
+        const DB = {
+            get(key, def) { try { const d = localStorage.getItem(key); return d ? JSON.parse(d) : def; } catch (
+                e) { return def; } },
+            set(key, val) { localStorage.setItem(key, JSON.stringify(val)); },
+            remove(key) { localStorage.removeItem(key); }
+        };
+
+        const DOMAINS = [
+            { id: 'ai', name: 'Artificial Intelligence', icon: 'fa-robot' },
+            { id: 'ds', name: 'Data Science', icon: 'fa-database' },
+            { id: 'ml', name: 'Machine Learning', icon: 'fa-brain' },
+            { id: 'web', name: 'Web Development', icon: 'fa-code' },
+            { id: 'fullstack', name: 'Full Stack Development', icon: 'fa-layer-group' },
+            { id: 'cyber', name: 'Cyber Security', icon: 'fa-shield' },
+            { id: 'cloud', name: 'Cloud Computing', icon: 'fa-cloud' },
+            { id: 'devops', name: 'DevOps', icon: 'fa-cogs' },
+            { id: 'uiux', name: 'UI/UX Design', icon: 'fa-paint-brush' },
+            { id: 'mobile', name: 'Mobile App Development', icon: 'fa-mobile-alt' },
+            { id: 'testing', name: 'Software Testing', icon: 'fa-vial' },
+            { id: 'blockchain', name: 'Blockchain', icon: 'fa-link' },
+            { id: 'iot', name: 'IoT', icon: 'fa-wifi' },
+            { id: 'embedded', name: 'Embedded Systems', icon: 'fa-microchip' },
+            { id: 'dm', name: 'Digital Marketing', icon: 'fa-bullhorn' },
+            { id: 'ba', name: 'Business Analytics', icon: 'fa-chart-line' }
+        ];
+
+        // Sample internship dataset
+        const SAMPLE_INTERNSHIPS = [{
+            id: 1,
+            company: 'Google',
+            title: 'AI/ML Intern',
+            description: 'Work on cutting-edge machine learning models for Google Search and Assistant.',
+            duration: '3 months',
+            stipend: '$1200 / month',
+            eligibility: 'B.Tech CSE / AI / ML',
+            deadline: '2025-06-30',
+            skills: 'Python, TensorFlow, NLP',
+            domain: 'Artificial Intelligence',
+            type: 'paid',
+            online: false,
+            location: 'Mountain View, CA'
+        }, {
+            id: 2,
+            company: 'Microsoft',
+            title: 'Data Science Intern',
+            description: 'Analyze large datasets and build predictive models for Azure.',
+            duration: '4 months',
+            stipend: '$1100 / month',
+            eligibility: 'B.Tech / M.Tech Data Science',
+            deadline: '2025-07-15',
+            skills: 'Python, SQL, ML, Statistics',
+            domain: 'Data Science',
+            type: 'paid',
+            online: true,
+            location: 'Remote'
+        }, {
+            id: 3,
+            company: 'Amazon',
+            title: 'Full Stack Developer Intern',
+            description: 'Build scalable web applications for Amazon Retail.',
+            duration: '3 months',
+            stipend: '$1000 / month',
+            eligibility: 'B.Tech CSE / IT',
+            deadline: '2025-08-01',
+            skills: 'React, Node.js, AWS, MongoDB',
+            domain: 'Full Stack Development',
+            type: 'paid',
+            online: false,
+            location: 'Seattle, WA'
+        }, {
+            id: 4,
+            company: 'Tesla',
+            title: 'Embedded Systems Intern',
+            description: 'Work on firmware and hardware integration for Tesla vehicles.',
+            duration: '4 months',
+            stipend: '$1300 / month',
+            eligibility: 'B.Tech ECE / EEE',
+            deadline: '2025-06-20',
+            skills: 'C, C++, Embedded C, RTOS',
+            domain: 'Embedded Systems',
+            type: 'paid',
+            online: false,
+            location: 'Austin, TX'
+        }, {
+            id: 5,
+            company: 'Adobe',
+            title: 'UI/UX Design Intern',
+            description: 'Design next-gen creative tools with a focus on user experience.',
+            duration: '3 months',
+            stipend: '$900 / month',
+            eligibility: 'B.Des / B.Tech Design',
+            deadline: '2025-07-10',
+            skills: 'Figma, Adobe XD, Sketch, UX Research',
+            domain: 'UI/UX Design',
+            type: 'paid',
+            online: true,
+            location: 'Remote'
+        }, {
+            id: 6,
+            company: 'Cisco',
+            title: 'Cybersecurity Intern',
+            description: 'Help secure Cisco\'s global network and products.',
+            duration: '3 months',
+            stipend: '$1050 / month',
+            eligibility: 'B.Tech CSE / Cyber Security',
+            deadline: '2025-08-15',
+            skills: 'Network Security, Python, SIEM, Firewalls',
+            domain: 'Cyber Security',
+            type: 'paid',
+            online: false,
+            location: 'San Jose, CA'
+        }, {
+            id: 7,
+            company: 'IBM',
+            title: 'Cloud Computing Intern',
+            description: 'Build and deploy cloud-native applications on IBM Cloud.',
+            duration: '4 months',
+            stipend: '$950 / month',
+            eligibility: 'B.Tech CSE / IT',
+            deadline: '2025-07-25',
+            skills: 'AWS, Azure, Docker, Kubernetes, Terraform',
+            domain: 'Cloud Computing',
+            type: 'paid',
+            online: true,
+            location: 'Remote'
+        }, {
+            id: 8,
+            company: 'Intel',
+            title: 'IoT Intern',
+            description: 'Develop IoT solutions for smart cities and industrial automation.',
+            duration: '3 months',
+            stipend: '$1150 / month',
+            eligibility: 'B.Tech ECE / CSE',
+            deadline: '2025-06-10',
+            skills: 'IoT, MQTT, Python, C, Sensors',
+            domain: 'IoT',
+            type: 'paid',
+            online: false,
+            location: 'Santa Clara, CA'
+        }, {
+            id: 9,
+            company: 'Meta',
+            title: 'Software Testing Intern',
+            description: 'Automate testing for Meta\'s family of apps.',
+            duration: '3 months',
+            stipend: '$1000 / month',
+            eligibility: 'B.Tech CSE / IT',
+            deadline: '2025-09-01',
+            skills: 'Selenium, Java, Python, TestNG',
+            domain: 'Software Testing',
+            type: 'paid',
+            online: false,
+            location: 'Menlo Park, CA'
+        }, {
+            id: 10,
+            company: 'Netflix',
+            title: 'DevOps Intern',
+            description: 'Build CI/CD pipelines and cloud infrastructure for Netflix.',
+            duration: '4 months',
+            stipend: '$1250 / month',
+            eligibility: 'B.Tech CSE / IT',
+            deadline: '2025-08-20',
+            skills: 'AWS, Docker, Kubernetes, Jenkins, Python',
+            domain: 'DevOps',
+            type: 'paid',
+            online: true,
+            location: 'Remote'
+        }, {
+            id: 11,
+            company: 'Spotify',
+            title: 'Mobile App Dev Intern',
+            description: 'Develop features for the Spotify mobile app.',
+            duration: '3 months',
+            stipend: '$980 / month',
+            eligibility: 'B.Tech CSE / IT',
+            deadline: '2025-07-05',
+            skills: 'Kotlin, Android, Java, Firebase',
+            domain: 'Mobile App Development',
+            type: 'paid',
+            online: false,
+            location: 'New York, NY'
+        }, {
+            id: 12,
+            company: 'PayPal',
+            title: 'Blockchain Intern',
+            description: 'Research and develop blockchain solutions for payments.',
+            duration: '3 months',
+            stipend: '$1080 / month',
+            eligibility: 'B.Tech CSE / Crypto',
+            deadline: '2025-09-10',
+            skills: 'Solidity, Ethereum, Smart Contracts, Web3',
+            domain: 'Blockchain',
+            type: 'paid',
+            online: true,
+            location: 'Remote'
+        }];
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        let currentUser = null;
+        let currentProfile = null;
+        let selectedDomain = null;
+        let internships = [];
+        let applications = [];
+        let analyticsData = null;
+        let currentPage = 'profile';
+        let chartStatus = null;
+        let chartMonthly = null;
+        let isDark = false;
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load internships from DB or seed
+            internships = DB.get('internships', SAMPLE_INTERNSHIPS);
+            applications = DB.get('applications', []);
+            analyticsData = DB.get('analytics', {
+                applied: 0,
+                saved: 0,
+                accepted: 0,
+                rejected: 0,
+                pending: 0,
+                interviews: 0,
+                completion: 0,
+                success: 0,
+                monthly: [0, 0, 0, 0, 0, 0]
+            });
+
+            // Theme
+            if (DB.get('theme', 'light') === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                isDark = true;
+                document.getElementById('theme-icon').className = 'fas fa-sun';
+                document.getElementById('theme-label').textContent = 'Light Mode';
+            }
+
+            // Check auth
+            const token = DB.get('auth_token', null);
+            const user = DB.get('user', null);
+            if (token && user) {
+                currentUser = user;
+                showApp();
+            } else {
+                showAuth();
+            }
+
+            // Auth tabs
+            document.querySelectorAll('.auth-tabs button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.auth-tabs button').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const isLogin = btn.dataset.tab === 'login';
+                    document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+                    document.getElementById('signup-form').classList.toggle('hidden', isLogin);
+                    document.getElementById('login-error').textContent = '';
+                    document.getElementById('signup-error').textContent = '';
+                    document.getElementById('signup-success').textContent = '';
+                });
+            });
+
+            // Forms
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            document.getElementById('signup-form').addEventListener('submit', handleSignup);
+            document.getElementById('profile-form').addEventListener('submit', handleProfileSave);
+            document.getElementById('admin-add-form').addEventListener('submit', handleAddInternship);
+            document.getElementById('save-domain-btn').addEventListener('click', saveDomainPreference);
+
+            // Resume upload
+            document.getElementById('resume-upload-area').addEventListener('click', () => {
+                document.getElementById('resume-file').click();
+            });
+            document.getElementById('resume-file').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    document.getElementById('resume-file-name').textContent = file.name;
+                    notify('Resume uploaded: ' + file.name, 'success');
+                }
+            });
+
+            // Domain search
+            document.getElementById('domain-search').addEventListener('input', (e) => {
+                renderDomains(e.target.value.trim().toLowerCase());
+            });
+
+            // Navigation
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = link.dataset.page;
+                    navigateTo(page);
+                });
+            });
+
+            // Filter events
+            document.getElementById('filter-type').addEventListener('change', applyFilters);
+            document.getElementById('filter-domain').addEventListener('change', applyFilters);
+
+            // Populate domain filter
+            const domainFilter = document.getElementById('filter-domain');
+            DOMAINS.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d.name;
+                opt.textContent = d.name;
+                domainFilter.appendChild(opt);
+            });
+
+            renderDomains();
+            renderAdminTable();
+            updateAnalytics();
+
+            // Show admin link only for admin
+            const userData = DB.get('user', null);
+            if (userData && userData.role === 'admin') {
+                document.getElementById('admin-nav-link').classList.remove('hidden');
+            } else {
+                document.getElementById('admin-nav-link').classList.add('hidden');
+            }
+        });
+
+        // ============================================================
+        // AUTH
+        // ============================================================
+        function showAuth() {
+            document.getElementById('auth-page').classList.remove('hidden');
+            document.getElementById('main-app').classList.add('hidden');
+        }
+
+        function showApp() {
+            document.getElementById('auth-page').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            // Load profile
+            const profile = DB.get('profile_' + currentUser.id, null);
+            if (profile) {
+                currentProfile = profile;
+                fillProfileForm(profile);
+                // If profile is complete, show dashboard
+                if (profile.complete) {
+                    navigateTo('dashboard');
+                } else {
+                    navigateTo('profile');
+                }
+            } else {
+                navigateTo('profile');
+            }
+            updateAnalytics();
+            renderRecommendations();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            const errorEl = document.getElementById('login-error');
+            const btn = document.getElementById('login-btn');
+
+            if (!email || !password) {
+                errorEl.textContent = 'Please fill in all fields.';
+                return;
+            }
+
+            const users = DB.get('users', []);
+            const user = users.find(u => u.email === email && u.password === password);
+            if (!user) {
+                errorEl.textContent = 'Invalid email or password.';
+                return;
+            }
+
+            errorEl.textContent = '';
+            btn.innerHTML = '<span class="spinner"></span> Logging in...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                currentUser = user;
+                DB.set('auth_token', 'jwt_' + Date.now());
+                DB.set('user', user);
+                btn.innerHTML = '<span>Login</span> <i class="fas fa-arrow-right"></i>';
+                btn.disabled = false;
+                showApp();
+                notify('Welcome back, ' + user.name + '! 🎉', 'success');
+            }, 800);
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const phone = document.getElementById('signup-phone').value.trim();
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+            const errorEl = document.getElementById('signup-error');
+            const successEl = document.getElementById('signup-success');
+            const btn = document.getElementById('signup-btn');
+
+            if (!name || !email || !password || !confirm) {
+                errorEl.textContent = 'Please fill in all required fields.';
+                return;
+            }
+            if (password !== confirm) {
+                errorEl.textContent = 'Passwords do not match.';
+                return;
+            }
+            if (password.length < 6) {
+                errorEl.textContent = 'Password must be at least 6 characters.';
+                return;
+            }
+
+            const users = DB.get('users', []);
+            if (users.find(u => u.email === email)) {
+                errorEl.textContent = 'Email already registered. Please login.';
+                return;
+            }
+
+            const newUser = {
+                id: Date.now().toString(36),
+                name,
+                email,
+                phone,
+                password,
+                role: 'student',
+                createdAt: new Date().toISOString()
+            };
+            users.push(newUser);
+            DB.set('users', users);
+
+            errorEl.textContent = '';
+            successEl.textContent = 'Account created! Redirecting...';
+            btn.innerHTML = '<span class="spinner"></span> Creating...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                currentUser = newUser;
+                DB.set('auth_token', 'jwt_' + Date.now());
+                DB.set('user', newUser);
+                btn.innerHTML = '<span>Create Account</span> <i class="fas fa-user-plus"></i>';
+                btn.disabled = false;
+                successEl.textContent = '';
+                showApp();
+                notify('Welcome ' + name + '! Please complete your profile. 🚀', 'success');
+            }, 900);
+        }
+
+        function logout() {
+            DB.remove('auth_token');
+            DB.remove('user');
+            currentUser = null;
+            currentProfile = null;
+            showAuth();
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            document.getElementById('page-profile').classList.remove('active');
+            document.getElementById('page-preferences').classList.remove('active');
+            document.getElementById('page-dashboard').classList.remove('active');
+            document.getElementById('page-analytics').classList.remove('active');
+            document.getElementById('page-admin').classList.remove('active');
+            notify('Logged out successfully.', '');
+        }
+
+        // ============================================================
+        // NAVIGATION
+        // ============================================================
+        function navigateTo(page) {
+            currentPage = page;
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+
+            const targetPage = document.getElementById('page-' + page);
+            if (targetPage) targetPage.classList.add('active');
+
+            const navLink = document.querySelector(`.nav-links a[data-page="${page}"]`);
+            if (navLink) navLink.classList.add('active');
+
+            if (page === 'dashboard') renderRecommendations();
+            if (page === 'analytics') updateAnalytics();
+            if (page === 'admin') renderAdminTable();
+        }
+
+        // ============================================================
+        // PROFILE
+        // ============================================================
+        function fillProfileForm(profile) {
+            document.getElementById('prof-name').value = profile.fullName || '';
+            document.getElementById('prof-email').value = profile.email || '';
+            document.getElementById('prof-phone').value = profile.phone || '';
+            document.getElementById('prof-college').value = profile.college || '';
+            document.getElementById('prof-degree').value = profile.degree || '';
+            document.getElementById('prof-dept').value = profile.department || '';
+            document.getElementById('prof-year').value = profile.year || '2';
+            document.getElementById('prof-cgpa').value = profile.cgpa || '';
+            document.getElementById('prof-skills').value = profile.skills || '';
+            document.getElementById('prof-interests').value = profile.interests || '';
+            document.getElementById('prof-type').value = profile.internshipType || 'any';
+            if (profile.resumeName) {
+                document.getElementById('resume-file-name').textContent = profile.resumeName;
+            }
+        }
+
+        function handleProfileSave(e) {
+            e.preventDefault();
+            const profile = {
+                userId: currentUser.id,
+                fullName: document.getElementById('prof-name').value.trim(),
+                email: document.getElementById('prof-email').value.trim(),
+                phone: document.getElementById('prof-phone').value.trim(),
+                college: document.getElementById('prof-college').value.trim(),
+                degree: document.getElementById('prof-degree').value.trim(),
+                department: document.getElementById('prof-dept').value.trim(),
+                year: document.getElementById('prof-year').value,
+                cgpa: parseFloat(document.getElementById('prof-cgpa').value) || 0,
+                skills: document.getElementById('prof-skills').value.trim(),
+                interests: document.getElementById('prof-interests').value.trim(),
+                internshipType: document.getElementById('prof-type').value,
+                resumeName: document.getElementById('resume-file-name').textContent,
+                complete: true
+            };
+
+            if (!profile.fullName || !profile.email) {
+                notify('Please fill in Name and Email.', 'error');
+                return;
+            }
+
+            currentProfile = profile;
+            DB.set('profile_' + currentUser.id, profile);
+            notify('Profile saved successfully! ✅', 'success');
+
+            // Update user email
+            const users = DB.get('users', []);
+            const idx = users.findIndex(u => u.id === currentUser.id);
+            if (idx !== -1) {
+                users[idx].email = profile.email;
+                users[idx].name = profile.fullName;
+                DB.set('users', users);
+                currentUser = users[idx];
+                DB.set('user', currentUser);
+            }
+
+            // Navigate to preferences if not done yet
+            const prefs = DB.get('preferences_' + currentUser.id, null);
+            if (!prefs || !prefs.domain) {
+                navigateTo('preferences');
+            } else {
+                navigateTo('dashboard');
+            }
+        }
+
+        // ============================================================
+        // DOMAINS / PREFERENCES
+        // ============================================================
+        function renderDomains(filter = '') {
+            const grid = document.getElementById('domain-grid');
+            grid.innerHTML = '';
+            const prefs = DB.get('preferences_' + (currentUser ? currentUser.id : ''), {});
+            const selected = prefs.domain || '';
+
+            DOMAINS.forEach(d => {
+                if (filter && !d.name.toLowerCase().includes(filter)) return;
+                const card = document.createElement('div');
+                card.className = 'domain-card' + (d.name === selected ? ' selected' : '');
+                card.innerHTML = `
+              <i class="fas ${d.icon}"></i>
+              <h4>${d.name}</h4>
+              <p>${d.id}</p>
+            `;
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.domain-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    selectedDomain = d.name;
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        function saveDomainPreference() {
+            if (!selectedDomain) {
+                notify('Please select a domain first.', 'error');
+                return;
+            }
+            const prefs = DB.get('preferences_' + currentUser.id, {});
+            prefs.domain = selectedDomain;
+            prefs.updatedAt = new Date().toISOString();
+            DB.set('preferences_' + currentUser.id, prefs);
+            notify('Domain saved: ' + selectedDomain + ' 🎯', 'success');
+            navigateTo('dashboard');
+        }
+
+        // ============================================================
+        // RECOMMENDATIONS
+        // ============================================================
+        function renderRecommendations() {
+            const grid = document.getElementById('internship-grid');
+            const prefs = DB.get('preferences_' + (currentUser ? currentUser.id : ''), {});
+            const domain = prefs.domain || 'Artificial Intelligence';
+            document.getElementById('dash-subtitle').textContent = 'Showing internships in "' + domain + '" and related domains';
+
+            let filtered = internships.filter(intern => {
+                // Match domain or related
+                const domainMatch = intern.domain === domain ||
+                    intern.domain.toLowerCase().includes(domain.toLowerCase()) ||
+                    domain.toLowerCase().includes(intern.domain.toLowerCase());
+                return domainMatch;
+            });
+
+            // If no matches, show all
+            if (filtered.length === 0) filtered = internships;
+
+            // Apply current filters
+            filtered = applyFilterLogic(filtered);
+
+            if (filtered.length === 0) {
+                grid.innerHTML =
+                    `<div style="grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--text-muted);">
+                <i class="fas fa-inbox" style="font-size:3rem; margin-bottom:16px;"></i>
+                <h3>No internships found</h3>
+                <p>Try adjusting your filters or domain selection.</p>
+              </div>`;
+                return;
+            }
+
+            grid.innerHTML = '';
+            filtered.forEach(intern => {
+                const isSaved = applications.some(a => a.internshipId === intern.id && a.userId === currentUser
+                .id && a.type === 'saved');
+                const isApplied = applications.some(a => a.internshipId === intern.id && a.userId === currentUser
+                    .id && a.type === 'applied');
+
+                const card = document.createElement('div');
+                card.className = 'internship-card';
+                card.innerHTML = `
+              <div class="company">
+                <div class="logo">${intern.company.charAt(0)}</div>
+                <div class="info">
+                  <h4>${intern.title}</h4>
+                  <span>${intern.company} · ${intern.domain}</span>
+                </div>
+              </div>
+              <div class="tags">
+                <span class="tag ${intern.type === 'paid' ? 'paid' : ''}">${intern.type === 'paid' ? '💰 Paid' : '💵 Unpaid'}</span>
+                <span class="tag ${intern.online ? 'online' : ''}">${intern.online ? '🌐 Online' : '🏢 Offline'}</span>
+                <span class="tag">📅 ${intern.duration}</span>
+              </div>
+              <div class="desc">${intern.description}</div>
+              <div class="meta">
+                <span><i class="fas fa-map-pin"></i> ${intern.location || 'Remote'}</span>
+                <span><i class="fas fa-tag"></i> ${intern.stipend}</span>
+                <span><i class="fas fa-calendar-alt"></i> ${intern.deadline}</span>
+              </div>
+              <div class="actions">
+                <button class="btn btn-sm ${isApplied ? 'btn-success' : ''}" onclick="applyInternship(${intern.id})">
+                  ${isApplied ? '✅ Applied' : '📩 Apply'}
+                </button>
+                <button class="btn btn-sm btn-outline" onclick="saveInternship(${intern.id})">
+                  <i class="fas ${isSaved ? 'fa-bookmark' : 'fa-bookmark'}" style="color:${isSaved ? '#667eea' : ''};"></i>
+                  ${isSaved ? 'Saved' : 'Save'}
+                </button>
+                <button class="btn btn-sm btn-outline" onclick="shareInternship(${intern.id})">
+                  <i class="fas fa-share-alt"></i>
+                </button>
+              </div>
+            `;
+                grid.appendChild(card);
+            });
+        }
+
+        function applyFilterLogic(items) {
+            const type = document.getElementById('filter-type').value;
+            const domain = document.getElementById('filter-domain').value;
+            const minStip = parseFloat(document.getElementById('filter-stipend-min').value) || 0;
+            const maxStip = parseFloat(document.getElementById('filter-stipend-max').value) || Infinity;
+
+            return items.filter(item => {
+                if (type !== 'all' && item.type !== type) return false;
+                if (domain !== 'all' && item.domain !== domain) return false;
+                const stipNum = parseFloat(item.stipend.replace(/[^0-9.]/g, '')) || 0;
+                if (stipNum < minStip || stipNum > maxStip) return false;
+                return true;
+            });
+        }
+
+        function applyFilters() {
+            renderRecommendations();
+        }
+
+        function refreshRecommendations() {
+            renderRecommendations();
+            notify('Recommendations refreshed! 🔄', 'success');
+        }
+
+        function applyInternship(id) {
+            if (applications.some(a => a.internshipId === id && a.userId === currentUser.id && a.type === 'applied')) {
+                notify('You already applied to this internship.', '');
+                return;
+            }
+            applications.push({
+                id: Date.now() + Math.random() * 1000,
+                userId: currentUser.id,
+                internshipId: id,
+                type: 'applied',
+                status: 'pending',
+                appliedDate: new Date().toISOString()
+            });
+            DB.set('applications', applications);
+            analyticsData.applied = (analyticsData.applied || 0) + 1;
+            analyticsData.pending = (analyticsData.pending || 0) + 1;
+            DB.set('analytics', analyticsData);
+            notify('Application submitted! 🎉', 'success');
+            renderRecommendations();
+            updateAnalytics();
+        }
+
+        function saveInternship(id) {
+            const exists = applications.some(a => a.internshipId === id && a.userId === currentUser.id && a.type ===
+            'saved');
+            if (exists) {
+                // Remove from saved
+                const idx = applications.findIndex(a => a.internshipId === id && a.userId === currentUser.id && a.type ===
+                    'saved');
+                if (idx !== -1) {
+                    applications.splice(idx, 1);
+                    DB.set('applications', applications);
+                    analyticsData.saved = Math.max(0, (analyticsData.saved || 0) - 1);
+                    DB.set('analytics', analyticsData);
+                    notify('Removed from saved.', '');
+                }
+            } else {
+                applications.push({
+                    id: Date.now() + Math.random() * 1000,
+                    userId: currentUser.id,
+                    internshipId: id,
+                    type: 'saved',
+                    status: 'saved',
+                    appliedDate: new Date().toISOString()
+                });
+                DB.set('applications', applications);
+                analyticsData.saved = (analyticsData.saved || 0) + 1;
+                DB.set('analytics', analyticsData);
+                notify('Internship saved! ⭐', 'success');
+            }
+            renderRecommendations();
+            updateAnalytics();
+        }
+
+        function shareInternship(id) {
+            const intern = internships.find(i => i.id === id);
+            if (intern) {
+                const text =
+                    `🚀 Check out this internship: ${intern.title} at ${intern.company} - ${intern.stipend} #AIInternship`;
+                if (navigator.share) {
+                    navigator.share({ title: intern.title, text: text, url: window.location.href });
+                } else {
+                    navigator.clipboard.writeText(text).then(() => {
+                        notify('Link copied to clipboard! 📋', 'success');
+                    }).catch(() => {
+                        notify('Share: ' + text, '');
+                    });
+                }
+            }
+        }
+
+        // ============================================================
+        // ANALYTICS
+        // ============================================================
+        function updateAnalytics() {
+            const apps = applications.filter(a => a.userId === currentUser.id);
+            const applied = apps.filter(a => a.type === 'applied').length;
+            const saved = apps.filter(a => a.type === 'saved').length;
+            const accepted = apps.filter(a => a.status === 'accepted').length;
+            const rejected = apps.filter(a => a.status === 'rejected').length;
+            const pending = apps.filter(a => a.status === 'pending' && a.type === 'applied').length;
+            const interviews = apps.filter(a => a.status === 'interview').length;
+
+            const completion = applied > 0 ? Math.round((accepted + rejected) / applied * 100) : 0;
+            const success = applied > 0 ? Math.round(accepted / applied * 100) : 0;
+
+            analyticsData.applied = applied;
+            analyticsData.saved = saved;
+            analyticsData.accepted = accepted;
+            analyticsData.rejected = rejected;
+            analyticsData.pending = pending;
+            analyticsData.interviews = interviews;
+            analyticsData.completion = completion;
+            analyticsData.success = success;
+
+            DB.set('analytics', analyticsData);
+
+            document.getElementById('stat-applied').textContent = applied;
+            document.getElementById('stat-saved').textContent = saved;
+            document.getElementById('stat-accepted').textContent = accepted;
+            document.getElementById('stat-rejected').textContent = rejected;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-interviews').textContent = interviews;
+            document.getElementById('stat-completion').textContent = completion + '%';
+            document.getElementById('stat-success').textContent = success + '%';
+
+            // Charts
+            renderCharts();
+            renderInsights();
+            renderTimeline();
+        }
+
+        function renderCharts() {
+            const ctx1 = document.getElementById('chart-status').getContext('2d');
+            const ctx2 = document.getElementById('chart-monthly').getContext('2d');
+
+            if (chartStatus) chartStatus.destroy();
+            if (chartMonthly) chartMonthly.destroy();
+
+            const data = {
+                labels: ['Accepted', 'Rejected', 'Pending', 'Interviews'],
+                values: [
+                    analyticsData.accepted || 0,
+                    analyticsData.rejected || 0,
+                    analyticsData.pending || 0,
+                    analyticsData.interviews || 0
+                ],
+                colors: ['#43e97b', '#f5576c', '#f093fb', '#4facfe']
+            };
+
+            chartStatus = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        data: data.values,
+                        backgroundColor: data.colors,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: getComputedStyle(document.documentElement)
+                                .getPropertyValue('--text-secondary').trim() || '#4a4a6a' } }
+                    },
+                    cutout: '65%'
+                }
+            });
+
+            const monthly = analyticsData.monthly || [0, 0, 0, 0, 0, 0];
+            chartMonthly = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Applications',
+                        data: monthly,
+                        backgroundColor: ['#667eea', '#764ba2', '#4facfe', '#43e97b', '#f093fb', '#f5576c'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: getComputedStyle(document.documentElement)
+                                    .getPropertyValue('--text-secondary').trim() || '#4a4a6a' } },
+                        x: { ticks: { color: getComputedStyle(document.documentElement)
+                                    .getPropertyValue('--text-secondary').trim() || '#4a4a6a' } }
+                    }
+                }
+            });
+        }
+
+        function renderInsights() {
+            const list = document.getElementById('insights-list');
+            const skills = currentProfile ? currentProfile.skills || '' : '';
+            const skillArr = skills.split(',').map(s => s.trim()).filter(Boolean);
+
+            const insights = [];
+            if (skillArr.length > 0) {
+                const strong = skillArr.slice(0, 2);
+                const weak = skillArr.slice(2, 4);
+                if (strong.length) insights.push('💪 Strongest Domain: ' + (currentProfile?.interests?.split(',')[0] ||
+                    'AI/ML'));
+                if (weak.length) insights.push('📈 Recommended Skill Improvements: ' + weak.join(', '));
+                insights.push('🎓 Suggested Certifications: AWS, Google Cloud, or Microsoft Azure');
+                const score = Math.min(100, 60 + skillArr.length * 5 + (currentProfile?.cgpa || 0) * 2);
+                insights.push('🏆 Internship Readiness Score: ' + Math.round(score) + '%');
+            } else {
+                insights.push('📝 Add skills to your profile for personalized insights.');
+                insights.push('🎯 Complete your profile to unlock AI recommendations.');
+            }
+
+            list.innerHTML = insights.map(ins => `<li><i class="fas fa-check-circle"></i> ${ins}</li>`).join('');
+        }
+
+        function renderTimeline() {
+            const steps = document.querySelectorAll('.timeline .step');
+            const apps = applications.filter(a => a.userId === currentUser.id && a.type === 'applied');
+            const statuses = apps.map(a => a.status);
+            let activeIndex = 0;
+            if (statuses.includes('completed')) activeIndex = 4;
+            else if (statuses.includes('selected')) activeIndex = 3;
+            else if (statuses.includes('interview')) activeIndex = 2;
+            else if (statuses.includes('shortlisted')) activeIndex = 1;
+            else if (statuses.length > 0) activeIndex = 0;
+
+            steps.forEach((step, i) => {
+                step.classList.toggle('active', i <= activeIndex);
+            });
+        }
+
+        // ============================================================
+        // ADMIN
+        // ============================================================
+        function handleAddInternship(e) {
+            e.preventDefault();
+            const company = document.getElementById('admin-company').value.trim();
+            const title = document.getElementById('admin-title').value.trim();
+            const desc = document.getElementById('admin-desc').value.trim();
+            const duration = document.getElementById('admin-duration').value.trim();
+            const stipend = document.getElementById('admin-stipend').value.trim();
+            const eligibility = document.getElementById('admin-eligibility').value.trim();
+            const deadline = document.getElementById('admin-deadline').value;
+            const domain = document.getElementById('admin-domain').value;
+            const skills = document.getElementById('admin-skills').value.trim();
+            const isPaid = document.getElementById('admin-paid').checked;
+            const isOnline = document.getElementById('admin-online').checked;
+
+            if (!company || !title) {
+                notify('Company and Title are required.', 'error');
+                return;
+            }
+
+            const newIntern = {
+                id: Date.now() + Math.random() * 1000,
+                company,
+                title,
+                description: desc || 'No description provided.',
+                duration: duration || '3 months',
+                stipend: stipend || 'Negotiable',
+                eligibility: eligibility || 'Open to all',
+                deadline: deadline || '2025-12-31',
+                domain,
+                skills: skills || 'Various',
+                type: isPaid ? 'paid' : 'unpaid',
+                online: isOnline,
+                location: isOnline ? 'Remote' : 'On-site'
+            };
+
+            internships.push(newIntern);
+            DB.set('internships', internships);
+            renderAdminTable();
+            document.getElementById('admin-add-form').reset();
+            notify('Internship added successfully! 🚀', 'success');
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-table-body');
+            tbody.innerHTML = '';
+            internships.forEach(intern => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+              <td><strong>${intern.company}</strong></td>
+              <td>${intern.title}</td>
+              <td>${intern.domain}</td>
+              <td>${intern.stipend}</td>
+              <td class="actions-cell">
+                <button class="edit-btn" onclick="editInternship(${intern.id})"><i class="fas fa-edit"></i> Edit</button>
+                <button class="del-btn" onclick="deleteInternship(${intern.id})"><i class="fas fa-trash"></i></button>
+              </td>
+            `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function editInternship(id) {
+            const intern = internships.find(i => i.id === id);
+            if (!intern) return;
+            document.getElementById('admin-company').value = intern.company;
+            document.getElementById('admin-title').value = intern.title;
+            document.getElementById('admin-desc').value = intern.description;
+            document.getElementById('admin-duration').value = intern.duration;
+            document.getElementById('admin-stipend').value = intern.stipend;
+            document.getElementById('admin-eligibility').value = intern.eligibility;
+            document.getElementById('admin-deadline').value = intern.deadline;
+            document.getElementById('admin-domain').value = intern.domain;
+            document.getElementById('admin-skills').value = intern.skills;
+            document.getElementById('admin-paid').checked = intern.type === 'paid';
+            document.getElementById('admin-online').checked = intern.online;
+            // Remove old and re-add on submit
+            const idx = internships.indexOf(intern);
+            if (idx !== -1) internships.splice(idx, 1);
+            DB.set('internships', internships);
+            renderAdminTable();
+            notify('Edit the details and click Add to update.', '');
+        }
+
+        function deleteInternship(id) {
+            if (!confirm('Delete this internship?')) return;
+            internships = internships.filter(i => i.id !== id);
+            DB.set('internships', internships);
+            renderAdminTable();
+            notify('Internship deleted.', '');
+        }
+
+        function exportData() {
+            const data = {
+                internships: internships,
+                applications: applications,
+                users: DB.get('users', []),
+                analytics: analyticsData,
+                exportedAt: new Date().toISOString()
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'internship_data_export.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            notify('Data exported successfully! 📊', 'success');
+        }
+
+        // ============================================================
+        // THEME
+        // ============================================================
+        function toggleTheme() {
+            isDark = !isDark;
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            DB.set('theme', isDark ? 'dark' : 'light');
+            const icon = document.getElementById('theme-icon');
+            const label = document.getElementById('theme-label');
+            icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+            label.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            // Re-render charts with new colors
+            if (currentPage === 'analytics') renderCharts();
+        }
+
+        // ============================================================
+        // NOTIFICATIONS
+        // ============================================================
+        function notify(message, type = '') {
+            const container = document.getElementById('notification-container');
+            const el = document.createElement('div');
+            el.className = 'notification' + (type ? ' ' + type : '');
+            el.innerHTML = `
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+            <span>${message}</span>
+          `;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateX(40px)';
+                setTimeout(() => el.remove(), 400);
+            }, 4000);
+        }
+
+        // ============================================================
+        // CHATBOT
+        // ============================================================
+        function toggleChatbot() {
+            const modal = document.getElementById('chatbot-modal');
+            modal.classList.toggle('open');
+            if (modal.classList.contains('open')) {
+                document.getElementById('chat-input').focus();
+            }
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+            const body = document.getElementById('chat-body');
+
+            // User message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'msg user';
+            userMsg.textContent = msg;
+            body.appendChild(userMsg);
+
+            input.value = '';
+            body.scrollTop = body.scrollHeight;
+
+            // Bot response
+            setTimeout(() => {
+                const botMsg = document.createElement('div');
+                botMsg.className = 'msg bot';
+                const lower = msg.toLowerCase();
+                let reply = 'I\'m here to help! You can ask me about internships, recommendations, or career tips.';
+                if (lower.includes('internship') || lower.includes('apply')) {
+                    reply =
+                        'You can find internships in the Recommendations page. Filter by domain, type, or stipend. Apply directly from the cards! 💼';
+                } else if (lower.includes('profile') || lower.includes('resume')) {
+                    reply =
+                        'Go to Profile Setup to update your details, skills, and upload your resume. A complete profile helps us recommend better internships! 📄';
+                } else if (lower.includes('analytics') || lower.includes('chart') || lower.includes('progress')) {
+                    reply =
+                        'The Analytics dashboard shows your application stats, charts, and AI insights. Track your journey from Applied to Completed! 📊';
+                } else if (lower.includes('admin') || lower.includes('manage')) {
+                    reply =
+                        'Admins can add, edit, or delete internships and export data. If you\'re an admin, check the Admin panel. 🔧';
+                } else if (lower.includes('hello') || lower.includes('hi') || lower.includes('hey')) {
+                    reply = 'Hello! 👋 How can I assist you with your internship journey today?';
+                } else if (lower.includes('thank')) {
+                    reply = 'You\'re welcome! 😊 Happy to help. Anything else you\'d like to know?';
+                } else {
+                    reply =
+                        `That's a great question! I'd suggest checking out the Recommendations page for internships in your domain. You can also update your profile to get better matches. 🚀`;
+                }
+                botMsg.textContent = reply;
+                body.appendChild(botMsg);
+                body.scrollTop = body.scrollHeight;
+            }, 600);
+        }
+
+        // ============================================================
+        // AUTO-NAVIGATE ON LOAD
+        // ============================================================
+        // Ensure admin link visibility after login
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = DB.get('user', null);
+            if (user && user.role === 'admin') {
+                document.getElementById('admin-nav-link').classList.remove('hidden');
+            } else {
+                document.getElementById('admin-nav-link').classList.add('hidden');
+            }
+        });
+
+        // ============================================================
+        // KEYBOARD SHORTCUTS
+        // ============================================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('chatbot-modal');
+                if (modal.classList.contains('open')) toggleChatbot();
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                document.getElementById('domain-search')?.focus();
+            }
+        });
+
+        console.log('🚀 AI Internship Recommendation System loaded successfully!');
+        console.log('📦 Data stored in localStorage.');
+        console.log('💡 Tip: Use Ctrl+K to focus search.');
+    </script>
+
+</body>
+</html>
